@@ -1,5 +1,12 @@
 # Trabalho Prático: Otimização de Produto Matricial
 
+## Grupo: Parallel Force
+1. **Ana Caroliny Virgilio de Medeiros**
+2. **Aretuza Raquely de Oliveira Costa**
+3. **Alice Mariana de Souza**
+
+---
+
 ## 1. Contexto e Objetivos
 
 A multiplicação de matrizes densas em ponto flutuante ($C = A \times B$) é uma operação basilar da computação científica. Em arquiteturas contemporâneas, o desempenho prático dessa rotina transcende a complexidade assintótica $O(M \cdot K \cdot N)$, dependendo essencialmente de:
