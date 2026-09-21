@@ -1,7 +1,10 @@
+#define _POSIX_C_SOURCE 200809L
 #include "matrix.h"
 #include "matrix_io.h"
 
 #include <stdio.h>
+#include <string.h>
+#include <time.h>
 
 /*
  * Multiplicação de matrizes:
@@ -12,25 +15,40 @@
  * B: K x N
  * C: M x N
  */
+static double obter_tempo_segundos(void)
+{
+    struct timespec ts;
+
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+
+    return (double)ts.tv_sec +
+           (double)ts.tv_nsec * 1e-9;
+}
+
 static void matrix_multiply(
-    const Matrix *A,
-    const Matrix *B,
-    Matrix *C
+    const Matrix *restrict A,
+    const Matrix *restrict B,
+    Matrix *restrict C
 ) {
+    size_t total_c =
+        (size_t)C->rows * (size_t)C->cols;
+
+    memset(
+        C->data,
+        0,
+        total_c * sizeof(float)
+    );
+
     for (uint64_t i = 0; i < A->rows; i++) {
+        for (uint64_t k = 0; k < A->cols; k++) {
+            float a_value =
+                A->data[i * A->cols + k];
 
-        for (uint64_t j = 0; j < B->cols; j++) {
-
-            float sum = 0.0f;
-
-            for (uint64_t k = 0; k < A->cols; k++) {
-
-                sum +=
-                    A->data[i * A->cols + k] *
+            for (uint64_t j = 0; j < B->cols; j++) {
+                C->data[i * C->cols + j] +=
+                    a_value *
                     B->data[k * B->cols + j];
             }
-
-            C->data[i * C->cols + j] = sum;
         }
     }
 }
@@ -55,7 +73,9 @@ int main(int argc, char *argv[])
     const char *input_a = argv[1];
     const char *input_b = argv[2];
     const char *output = argv[3];
-
+    
+    double inicio_io = obter_tempo_segundos();
+    
     /*
      * Primeiro criamos as estruturas das matrizes.
      *
@@ -214,14 +234,16 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    /*
-     * Realiza a multiplicacao.
-     */
+  
+    double inicio_comp = obter_tempo_segundos();
+
     matrix_multiply(A, B, C);
 
-    /*
-     * Salva a matriz resultado.
-     */
+    double fim_comp = obter_tempo_segundos();
+
+    double tempo_comp = fim_comp - inicio_comp;
+
+   
     if (matrix_write_bin(output, C) != 0) {
 
         fprintf(
@@ -236,6 +258,30 @@ int main(int argc, char *argv[])
 
         return 1;
     }
+
+    double fim_io = obter_tempo_segundos();
+    double tempo_io = fim_io - inicio_io;
+
+    double operacoes =
+        2.0 *
+        (double)A->rows *
+        (double)A->cols *
+        (double)B->cols;
+
+    double gflops = 0.0;
+
+    if (tempo_comp > 0.0) {
+        gflops =
+            operacoes /
+            (tempo_comp * 1e9);
+    }
+
+    printf(
+        "TEMPO_IO: %.6f | TEMPO_COMP: %.6f | GFLOPS: %.4f\n",
+        tempo_io,
+        tempo_comp,
+        gflops
+    );
 
     /*
      * Libera toda a memoria utilizada.
