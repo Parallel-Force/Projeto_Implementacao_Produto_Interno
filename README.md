@@ -1,9 +1,11 @@
 # Trabalho Prático: Otimização de Produto Matricial
 
 ##Grupo: Parallel Force
-**Ana Caroliny Virgilio de Medeiros**
-**Aretuza Raquely de Oliveira Costa**
-**Alice Mariana de Souza**
+1. **Ana Caroliny Virgilio de Medeiros**
+2. **Aretuza Raquely de Oliveira Costa**
+3. **Alice Mariana de Souza**
+
+---
 
 ## 1. Contexto e Objetivos
 
