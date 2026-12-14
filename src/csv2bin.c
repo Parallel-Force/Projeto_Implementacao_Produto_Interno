@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 
 int main(int argc, char **argv)
 {
@@ -42,13 +43,18 @@ int main(int argc, char **argv)
     matrix.rows = (uint64_t)rows;
     matrix.cols = (uint64_t)cols;
 
-    size_t total =
-        (size_t)matrix.rows *
-        (size_t)matrix.cols;
+    if (matrix.rows == 0 || matrix.cols == 0 ||
+        matrix.rows > SIZE_MAX / matrix.cols) {
+        return 1;
+    }
 
-    matrix.data = malloc(
-        total * sizeof(float)
-    );
+    size_t total = (size_t)matrix.rows * (size_t)matrix.cols;
+
+    if (total > SIZE_MAX / sizeof(float)) {
+        return 1;
+    }
+
+    matrix.data = malloc(total * sizeof(float));
 
     if (matrix.data == NULL) {
         return 1;
