@@ -31,10 +31,11 @@ matmul_o3:
 matmul_fast:
 	$(CC) $(CFLAGS_COMMON) $(CFLAGS_FAST) $(SRC_MATMUL) -o matmul_fast
 
+# Detecta a cache da CPU local e so entao compila (veja docs/CACHE.md).
 cache:
-	@if [ -f src/matmul_cache.c ]; then \
-		$(CC) $(CFLAGS_COMMON) $(CFLAGS_O3) src/matmul_cache.c $(SRC_COMMON) -o matmul_cache; \
-	else echo "Implementacao Cache ainda nao encontrada."; exit 1; fi
+	bash scripts/detectar_cache.sh build/cache_config.h
+	mkdir -p bin
+	$(CC) $(CFLAGS_COMMON) $(CFLAGS_O3) -Ibuild src/matmul_cache.c src/bench_main.c src/bench.c $(SRC_COMMON) -o bin/matmul_cache
 
 openmp:
 	@if [ -f src/matmul_openmp.c ]; then \
@@ -53,4 +54,4 @@ bin2csv:
 	$(CC) $(CFLAGS_COMMON) src/bin2csv.c $(SRC_COMMON) -o bin2csv
 
 clean:
-	rm -f matmul_base matmul_o2 matmul_o3 matmul_fast matmul_cache matmul_openmp matmul_openmpi csv2bin bin2csv
+	rm -f matmul_base matmul_o2 matmul_o3 matmul_fast matmul_cache matmul_openmp matmul_openmpi csv2bin bin2csv bin/matmul_cache build/cache_config.h
