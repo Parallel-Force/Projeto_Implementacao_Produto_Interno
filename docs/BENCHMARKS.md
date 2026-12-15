@@ -35,7 +35,7 @@ Rode todas as implementações que serão comparadas na mesma máquina, na tomad
 
 - Binários: `bin/matmul_cache`, `bin/matmul_openmp` e `bin/matmul_openmpi`, chamados como `binario A.bin B.bin C.bin`.
 - Saída: uma única linha, via `bench_imprimir_tempos()` (`src/bench.h`).
-- Cache: basta implementar `matmul_executar()` e compilar com `src/bench_main.c`.
+- Cache: `make cache` detecta a cache e gera `bin/matmul_cache` (veja `docs/CACHE.md`).
 - OpenMP: basta implementar `matmul_executar()` e compilar com `src/bench_main.c`. O script define `OMP_NUM_THREADS`, portanto não fixe o número de threads no código.
 - OpenMPI: precisa de `main` próprio. Somente o rank 0 lê, grava e imprime. Sugestão a confirmar no grupo: `tempo_calculo` abrange `MPI_Bcast`, `MPI_Scatterv`, cálculo e `MPI_Gatherv`, para que o custo de comunicação apareça.
 - Os binários devem estar no mesmo caminho em todos os hospedeiros. Coloque o hospedeiro local em primeiro no hostfile.
