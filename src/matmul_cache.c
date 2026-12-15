@@ -1,4 +1,3 @@
-cat > src/matmul_cache.c <<'FIM_C'
 /*
  * Multiplicacao C = A * B com bloqueio (tiling) dimensionado pela cache.
  * Mesma ordem i -> k -> j da versao sequencial; so muda a ordem dos blocos.
@@ -52,4 +51,3 @@ void matmul_executar(const Matrix *A, const Matrix *B, Matrix *C)
         }
     }
 }
-FIM_C
