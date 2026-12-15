@@ -10,7 +10,7 @@ O CSV é criado em `resultados/benchmark_<host>_<data>.csv`.
 
 | Variável | Padrão | Uso |
 |---|---|---|
-| `IMPLS` | sequencial e as que existirem em `bin/` | ex.: `"sequencial cache"` |
+| `IMPLS` | sequencial e as já compiladas na raiz | ex.: `"sequencial cache"` |
 | `TAMANHOS` | `64 128 256` | ordens das matrizes |
 | `REPETICOES` | `35` | repetições válidas |
 | `THREADS` | `1 2 4` | só OpenMP; ignora valores acima de `nproc` |
@@ -33,7 +33,7 @@ Rode todas as implementações que serão comparadas na mesma máquina, na tomad
 
 ## Como integrar as próximas implementações
 
-- Binários: `bin/matmul_cache`, `bin/matmul_openmp` e `bin/matmul_openmpi`, chamados como `binario A.bin B.bin C.bin`.
+- Binários gerados pelo `Makefile` na raiz: `matmul_cache`, `matmul_openmp` e `matmul_openmpi`, chamados como `binario A.bin B.bin C.bin`.
 - Saída: uma única linha, via `bench_imprimir_tempos()` (`src/bench.h`).
 - Cache: `make cache` detecta a cache e gera `bin/matmul_cache` (veja `docs/CACHE.md`).
 - OpenMP: basta implementar `matmul_executar()` e compilar com `src/bench_main.c`. O script define `OMP_NUM_THREADS`, portanto não fixe o número de threads no código.

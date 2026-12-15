@@ -25,10 +25,10 @@ $CC $CFLAGS src/comparar_bin.c src/bench.c $FONTES -o build/comparar_bin -lm
 $CC $CFLAGS src/matmul_sequencial_bench.c src/bench_main.c src/bench.c $FONTES -o build/matmul_sequencial
 
 binario() {
-    if [ "$1" = sequencial ]; then echo build/matmul_sequencial; else echo "bin/matmul_$1"; fi
+    if [ "$1" = sequencial ]; then echo build/matmul_sequencial; else echo "./matmul_$1"; fi
 }
 
-# Sem IMPLS, roda a sequencial e as demais que ja existirem em bin/.
+# Sem IMPLS, roda a sequencial e as demais ja compiladas (make cache/openmp/openmpi).
 if [ -z "${IMPLS:-}" ]; then
     IMPLS=sequencial
     for i in cache openmp openmpi; do
@@ -92,14 +92,14 @@ for n in $TAMANHOS; do
                     if [ "$th" -gt "$(nproc)" ]; then
                         echo "aviso: $th threads > $(nproc) CPUs, pulando"; continue
                     fi
-                    medir openmp "$n" "$th" 1 1 bin/matmul_openmp
+                    medir openmp "$n" "$th" 1 1 "$(binario openmp)"
                 done ;;
             openmpi)
                 [ -n "$HOSTFILE" ] || erro "defina HOSTFILE para o openmpi"
                 mpi=(mpirun -np "$PROCESSOS" --hostfile "$HOSTFILE" --map-by node)
                 hosts="$("${mpi[@]}" hostname < /dev/null | sort -u | wc -l)"
                 [ "$hosts" -ge 3 ] || erro "apenas $hosts hospedeiro(s); sao exigidos 3"
-                medir openmpi "$n" 1 "$PROCESSOS" "$hosts" "${mpi[@]}" bin/matmul_openmpi ;;
+                medir openmpi "$n" 1 "$PROCESSOS" "$hosts" "${mpi[@]}" "$(binario openmpi)" ;;
             *) erro "implementacao desconhecida: $impl" ;;
         esac
     done

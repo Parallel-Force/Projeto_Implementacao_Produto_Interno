@@ -39,7 +39,7 @@ cache:
 
 openmp:
 	@if [ -f src/matmul_openmp.c ]; then \
-		$(CC) $(CFLAGS_COMMON) $(CFLAGS_O3) $(OMP_FLAGS) src/matmul_openmp.c $(SRC_COMMON) -o matmul_openmp; \
+		$(CC) $(CFLAGS_COMMON) $(CFLAGS_O3) $(OMP_FLAGS) src/matmul_openmp.c src/bench_main.c src/bench.c $(SRC_COMMON) -o matmul_openmp; \
 	else echo "Implementacao OpenMP ainda nao encontrada."; exit 1; fi
 
 openmpi:
