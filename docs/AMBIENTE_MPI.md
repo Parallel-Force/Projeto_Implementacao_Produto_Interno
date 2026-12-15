@@ -1,226 +1,80 @@
-# Ambiente distribuído OpenMPI (Issue #3)
+# Ambiente distribuído MPI (Issue #3)
 
-Objetivo: executar uma aplicação MPI com 3 processos, 1 em cada um de 3 hospedeiros Linux.
-Convenção deste guia: os hospedeiros se chamam `node1` (onde o `mpirun` é executado, rank 0), `node2` e `node3`.
+Três hospedeiros Linux (WSL2) ligados por VPN Tailscale, OpenMPI 5.0.10-1 em todos, 1 processo MPI por hospedeiro.
 
-## 0. Antes de começar
+## 1. Hospedeiros
 
-Os `lscpu` em `machines/` mostram que as três máquinas do grupo são **WSL2** (`Hypervisor vendor: Microsoft`). Escolha **uma** topologia:
-
-| Opção | Quando usar | Observação |
+| Hospedeiro | IP (Tailscale) | Hardware e SO |
 |---|---|---|
-| A. Três WSL2 (um por integrante) em modo *mirrored* | As três estão na mesma rede local | Hardware real distinto por hospedeiro. Wi-Fi de faculdade costuma isolar clientes: teste o `ping` antes. |
-| B. Três WSL2 + VPN (Tailscale) | Estão em redes diferentes | Os IPs passam a ser os da VPN; o restante do guia é igual. |
-| C. Três VMs (VirtualBox/Multipass) na mesma máquina | Só uma pessoa pode montar tudo | Atende ao critério, mas as 3 VMs dividem a mesma CPU, o que distorce os benchmarks. Registre isso no relatório. |
+| node1 | 100.122.53.71 | `docs/ambiente_mpi/node1.txt` |
+| node2 | 100.105.117.115 | `docs/ambiente_mpi/node2.txt` |
+| node3 | 100.103.75.87 | `docs/ambiente_mpi/node3.txt` |
 
-Preencha a tabela (e mantenha no repositório):
+- Todos: Ubuntu 26.04.1 LTS sobre WSL2 (hipervisor Microsoft), OpenMPI 5.0.10-1.
+- O hardware é heterogêneo (CPUs e memória diferentes). O tempo de uma execução distribuída tende a seguir o hospedeiro mais lento.
+- A latência medida entre os hospedeiros está no fim de `docs/ambiente_mpi/node1.txt`.
 
-| Nome | Responsável | IP | Usuário | Distro |
-|---|---|---|---|---|
-| node1 | | | mpiuser | |
-| node2 | | | mpiuser | |
-| node3 | | | mpiuser | |
+## 2. Configuração de cada hospedeiro
 
-## 1. Linux e usuário (nos 3 hospedeiros)
+Usuário `mpiuser` em todos. Troque `nodeN` pelo nome do hospedeiro.
 
+1. `/etc/wsl.conf` (depois rodar `wsl --shutdown` no PowerShell):
+   ```
+   [boot]
+   systemd=true
+   [network]
+   hostname = nodeN
+   generateHosts = false
+   [user]
+   default=mpiuser
+   ```
+   O `generateHosts = false` impede o WSL de apagar o `/etc/hosts` a cada reinício.
+2. Tailscale instalado dentro do WSL (`sudo tailscale up`). Todos na mesma rede Tailscale, IPs na faixa `100.x`.
+3. `/etc/hosts` igual nos três:
+   ```
+   100.122.53.71 node1
+   100.105.117.115 node2
+   100.103.75.87 node3
+   ```
+4. SSH sem senha: `sudo apt install -y openssh-server`, `sudo systemctl enable --now ssh`, `ssh-keygen -t ed25519` e `ssh-copy-id mpiuser@nodeN` do node1 para os três.
+5. OpenMPI: `sudo apt install -y openmpi-bin libopenmpi-dev`.
+6. `~/.openmpi/mca-params.conf`:
+   ```
+   btl_tcp_if_include = 100.64.0.0/10
+   oob_tcp_if_include = 100.64.0.0/10
+   ```
+   Obriga o MPI a usar apenas a interface do Tailscale.
+7. Projeto na mesma pasta nos três (`~/Projeto_Implementacao_Produto_Interno`) e `mpi_hello` compilado: `mpicc -o bin/mpi_hello src/mpi_hello.c`.
+
+## 3. Verificação
+
+Versão do OpenMPI (precisa ser idêntica; 4.x e 5.x não se comunicam). Use `dpkg`, porque `mpirun --version` falha no WSL por falta de arquivos de ajuda:
 ```bash
-lsb_release -a && uname -r      # prefira a mesma versão do Ubuntu nos três
-hostname                          # os 3 nomes devem ser diferentes
+for h in node1 node2 node3; do ssh $h 'hostname; dpkg -s openmpi-bin | grep Version; grep -c " node[123]$" /etc/hosts'; done
 ```
+Esperado: `5.0.10-1` e `3` em cada hospedeiro.
 
-WSL usa por padrão o nome do computador Windows. Para mudar, em `/etc/wsl.conf`:
-
-```ini
-[network]
-hostname = node1
-[boot]
-systemd = true
-```
-
-Depois, no PowerShell: `wsl --shutdown` e reabra o Ubuntu.
-
-Use o mesmo usuário nos três (evita configuração extra de SSH):
-
+Teste MPI nos 3 hospedeiros, executado no node1:
 ```bash
-sudo adduser mpiuser && sudo usermod -aG sudo mpiuser
-su - mpiuser            # e trabalhe com ele a partir daqui
-```
-
-Nunca rode o `mpirun` como root.
-
-## 2. Rede
-
-### Opção A: WSL2 em modo mirrored (Windows 11 22H2+)
-
-No Windows, crie/edite `%UserProfile%\.wslconfig`:
-
-```ini
-[wsl2]
-networkingMode=mirrored
-```
-
-PowerShell **como administrador**:
-
-```powershell
-wsl --shutdown
-Set-NetFirewallHyperVVMSetting -Name '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -DefaultInboundAction Allow
-```
-
-(Alternativa mais restrita: `New-NetFirewallHyperVRule` apenas para perfil Privado.) Marque a rede do Windows como **Privada**. Fonte: <https://learn.microsoft.com/windows/wsl/networking>.
-
-### Opção B: Tailscale
-
-Em cada WSL (com `systemd = true`): instale o Tailscale conforme <https://tailscale.com/download/linux>, rode `sudo tailscale up` e entre na mesma conta/tailnet. Use os IPs `100.x` no `/etc/hosts`.
-
-### Em todas as opções
-
-```bash
-ip -br addr                       # anote o IP de cada hospedeiro
-```
-
-Em **cada** hospedeiro, adicione os três em `/etc/hosts` (use os IPs reais):
-
-```bash
-sudo tee -a /etc/hosts <<'EOF'
-192.168.0.11 node1
-192.168.0.12 node2
-192.168.0.13 node3
-EOF
-```
-
-Teste (de cada hospedeiro para os outros dois): `ping -c 3 node2`.
-
-Se o Ubuntu tiver `ufw` ativo (`sudo ufw status`), libere os outros hospedeiros, pois o MPI usa portas TCP dinâmicas:
-
-```bash
-sudo ufw allow from 192.168.0.12
-sudo ufw allow from 192.168.0.13   # ajuste conforme o hospedeiro
-```
-
-## 3. SSH sem senha
-
-Nos 3 hospedeiros:
-
-```bash
-sudo apt update && sudo apt install -y openssh-server
-sudo service ssh start            # com systemd: sudo systemctl enable --now ssh
-```
-
-No `node1` (e nos outros dois, se qualquer um for lançar o `mpirun`):
-
-```bash
-ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519
-for h in node1 node2 node3; do ssh-copy-id -o StrictHostKeyChecking=accept-new mpiuser@$h; done
-```
-
-Validação: precisa imprimir o nome **sem pedir senha nem confirmação**:
-
-```bash
-for h in node1 node2 node3; do ssh $h hostname; done
-```
-
-## 4. OpenMPI (nos 3 hospedeiros)
-
-```bash
-sudo apt install -y build-essential openmpi-bin libopenmpi-dev git
-mpirun --version && mpicc --version
-```
-
-A versão do OpenMPI deve ser **idêntica** nos três. Se vierem versões diferentes, use a mesma distro/versão do Ubuntu.
-
-## 5. Código no mesmo caminho nos três
-
-```bash
-cd ~ && git clone https://github.com/Parallel-Force/Projeto_Implementacao_Produto_Interno.git
-cd Projeto_Implementacao_Produto_Interno && git checkout <branch-desta-issue>
-```
-
-O caminho precisa ser o mesmo (`/home/mpiuser/Projeto_Implementacao_Produto_Interno`) em todos, porque o `mpirun` localiza o executável pelo mesmo caminho em cada hospedeiro, e o `scripts/benchmark.sh` usa `bin/matmul_openmpi` relativo à raiz do repositório.
-
-## 6. Hostfile e teste
-
-No `node1`, na raiz do repositório:
-
-```bash
-cp hostfile.example hostfile      # ajuste os nomes se necessário
-```
-
-Compile o teste **nos três** hospedeiros:
-
-```bash
-mkdir -p bin && mpicc -std=c11 -Wall -Wextra -O2 src/mpi_hello.c -o bin/mpi_hello
-```
-
-Execute só no `node1`:
-
-```bash
+cp hostfile.example hostfile
 mpirun -np 3 --hostfile hostfile --map-by node bin/mpi_hello
-```
-
-Saída esperada (ordem pode variar):
-
-```
-rank 0 de 3 no hospedeiro node1
-rank 1 de 3 no hospedeiro node2
-rank 2 de 3 no hospedeiro node3
-MPI_Reduce: soma dos ranks = 3 (esperado 3)
-```
-
-Verificação usada pelo `benchmark.sh` (deve imprimir `3`):
-
-```bash
 mpirun -np 3 --hostfile hostfile --map-by node hostname | sort -u | wc -l
 ```
+Resultado obtido: um rank em cada hospedeiro (`rank 0` no node1, `rank 1` no node2, `rank 2` no node3), `MPI_Reduce: soma dos ranks = 3 (esperado 3)` e `3` hospedeiros distintos.
 
-## 7. Registro de hardware, SO e rede
+O `hostfile` usa `slots=1` e o hospedeiro local vem primeiro. O `scripts/benchmark.sh` confere que há pelo menos 3 hospedeiros distintos.
 
-Em cada hospedeiro, na raiz do repositório:
+## 4. Problemas encontrados
 
-```bash
-H=$(hostname); mkdir -p docs/ambiente_mpi
-{
-  echo "## SO";    lsb_release -a 2>/dev/null; uname -a
-  echo "## CPU";   lscpu
-  echo "## Cache"; lscpu -C
-  echo "## RAM";   free -h
-  echo "## GCC";   gcc --version | head -1
-  echo "## MPI";   mpirun --version | head -1
-  echo "## Rede";  ip -br addr
-} > docs/ambiente_mpi/$H.txt
-```
+- Versões diferentes do OpenMPI (4.1.6 num hospedeiro, 5.0.10 nos outros): resolvido atualizando o Ubuntu do hospedeiro com `do-release-upgrade`.
+- Avisos `Unable to find reachable pairing between local and remote interfaces` ao usar `btl_tcp_if_include = tailscale0`: resolvido indicando a faixa de IPs `100.64.0.0/10`.
+- `/etc/hosts` apagado depois de `wsl --shutdown`: resolvido com `generateHosts = false`.
+- O WSL desliga quando fica sem uso e o SSH cai: manter um terminal do Ubuntu aberto durante os testes.
+- Redes com interceptação de TLS impedem o Tailscale de conectar: trocar de rede (por exemplo, roteador do celular).
 
-Latência entre hospedeiros (anexe ao registro do `node1`):
+## 5. Decisões do grupo
 
-```bash
-ping -c 20 node2 | tail -2 >> docs/ambiente_mpi/node1.txt
-ping -c 20 node3 | tail -2 >> docs/ambiente_mpi/node1.txt
-```
-
-Registre também: Windows/WSL (`wsl --version`), tipo de rede (Wi-Fi/cabo/VPN) e a topologia escolhida (A, B ou C).
-
-## 8. Combinar com o grupo (itens da issue)
-
-O que o repositório já define:
-
-- CSV de matriz (README §2.1): primeira linha `M,N`; depois M linhas com N `float` `%.6f` separados por vírgula, sem espaços.
-- `scripts/benchmark.sh` usa por padrão `TAMANHOS="64 128 256"`; o relatório (README §8) pede E/S com 1000, 2000 e 4000. `gerar_matriz` aceita N até 16384.
-- CSV de resultados do benchmark: `implementacao,tamanho,threads,processos,hospedeiros,repeticao,tempo_leitura,tempo_calculo,tempo_escrita,correto`.
-
-Confirmar com as integrantes:
-
-1. Quais tamanhos o MPI vai rodar (e se serão os de `TAMANHOS` ou 1000/2000/4000).
-2. Se "formato do CSV" é o das matrizes (§2.1), o dos resultados do benchmark, ou ambos.
-3. Se `tempo_calculo` do MPI inclui `MPI_Bcast`/`MPI_Scatterv`/`MPI_Gatherv` (sugestão de `docs/BENCHMARKS.md`).
-4. Nenhum desses tamanhos é divisível por 3 (64, 128, 256, 1000, 2000, 4000), logo a divisão de linhas por processo precisa de `MPI_Scatterv`/`MPI_Gatherv`.
-
-## 9. Problemas comuns
-
-| Sintoma | Causa provável | Ação |
-|---|---|---|
-| `ssh` pede senha | Chave não copiada | Refazer `ssh-copy-id` |
-| `Connection refused` na porta 22 | `sshd` parado | `sudo service ssh start` |
-| `mpirun` trava ou "timed out" | Firewall (Windows, Hyper-V ou `ufw`) | Rever seção 2 |
-| Erro de interface/rotas | Várias placas (ex.: `docker0`, `lo`) | Adicionar `--mca btl_tcp_if_include <interface-ou-sub-rede> --mca oob_tcp_if_include <interface-ou-sub-rede>` |
-| "executable not found" | Caminho diferente ou binário não compilado em algum nó | Conferir seção 5 e compilar nos 3 |
-| Versões diferentes de OpenMPI | Distros distintas | Alinhar a distro/versão |
-| Só 1 ou 2 hospedeiros no `hostname` | Hostfile errado ou nomes iguais | Conferir `hostname` e `hostfile` |
+1. Tamanhos das matrizes: 1000, 2000 e 4000 nos benchmarks distribuídos. Os tamanhos 64, 128 e 256 ficam para testes rápidos e para a versão com cache.
+2. CSV de resultados do benchmark, com as colunas `implementacao,tamanho,threads,processos,hospedeiros,repeticao,tempo_leitura,tempo_calculo,tempo_escrita,correto`. O CSV das matrizes de entrada segue o formato do README (§2.1).
+3. O `tempo_calculo` da versão OpenMPI inclui a comunicação (envio e recebimento das matrizes).
+4. Como nenhum dos tamanhos é divisível por 3, a divisão das linhas usa `MPI_Scatterv` e `MPI_Gatherv`.
