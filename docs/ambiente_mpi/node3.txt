@@ -1,0 +1,9 @@
+hostname: node3
+ip_tailscale: 100.103.75.87
+Ubuntu 26.04.1 LTS
+kernel: 6.6.87.2-microsoft-standard-WSL2
+CPU(s):                               12
+Model name:                           12th Gen Intel(R) Core(TM) i5-1235U
+Hypervisor vendor:                    Microsoft
+Mem:           3.7Gi
+openmpi: Version: 5.0.10-1

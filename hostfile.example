@@ -1,0 +1,6 @@
+# Copie para "hostfile" e troque pelos nomes (ou IPs) reais.
+# O hospedeiro local (onde o mpirun e executado) deve ser o primeiro.
+# slots=1 => um processo por hospedeiro.
+node1 slots=1
+node2 slots=1
+node3 slots=1

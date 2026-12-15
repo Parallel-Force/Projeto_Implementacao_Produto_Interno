@@ -1,0 +1,9 @@
+hostname: node2
+ip_tailscale: 100.105.117.115
+Ubuntu 26.04.1 LTS
+kernel: 6.18.33.2-microsoft-standard-WSL2
+CPU(s):                                  16
+Model name:                              AMD Ryzen 7 7735HS with Radeon Graphics
+Hypervisor vendor:                       Microsoft
+Mem:           7.4Gi
+openmpi: Version: 5.0.10-1
