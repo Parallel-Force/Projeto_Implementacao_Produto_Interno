@@ -52,11 +52,11 @@ A L3 é identificada e registrada, mas não entra diretamente no cálculo da con
 O `scripts/benchmark.sh` já compara cada execução com a sequencial (`correto=1`) e faz 35 repetições válidas:
 
 ```bash
-make cache
-IMPLS="sequencial cache" bash scripts/benchmark.sh      # 64, 128 e 256, 35 repetições
+make cache openmp
+bash scripts/benchmark_cache_openmp.sh      # 500, 1000 e 2000, 35 repetições
 ```
 
-O CSV sai em `resultados/benchmark_<host>_<data>.csv`, no formato padronizado (veja `docs/BENCHMARKS.md`). Para rastrear o resultado, guarde junto o `build/cache_config.h` da máquina. Rode na mesma máquina, na tomada e sem outros programas pesados.
+O CSV sai em `resultados/oficiais/csv/benchmark_<host>_<data>.csv`, no formato padronizado (veja `docs/BENCHMARKS.md`). Para rastrear o resultado, guarde junto o `build/cache_config.h` da máquina. Rode na mesma máquina, na tomada e sem outros programas pesados.
 
 ## Limitações
 
