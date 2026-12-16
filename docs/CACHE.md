@@ -38,7 +38,7 @@ Um bloco de lado `B` tem `B × B` floats. Durante o cálculo de um bloco, um blo
 
 Exemplo: L1d de 48 KiB dá `√(49152/12) = 64`, logo `BLOCO_L1 = 64`. Uma L2 de 2 MiB dá 418, arredondado para 416 e depois para o múltiplo de 64 `384`, logo `BLOCO_L2 = 384`. Sem L2 informada, `BLOCO_L2 = BLOCO_L1` (um único nível).
 
-A **L3** é identificada e registrada, mas **não entra no cálculo**. Ela é compartilhada entre os núcleos e este programa é sequencial, então a parte da L3 que ele usaria de fato é desconhecida. Em 256×256, as três matrizes ocupam 768 KiB; se isso cabe na L2 depende da máquina (por exemplo, 512 KiB por núcleo na Aretuza e 1,25 MiB na Carol, segundo os `lscpu` de `machines/`).
+A L3 é identificada e registrada, mas não entra diretamente no cálculo da configuração de bloqueio. Ela é compartilhada entre os núcleos e a parcela efetivamente utilizada depende da máquina e do comportamento de execução.
 
 ## O que o código faz
 
@@ -62,4 +62,4 @@ O CSV sai em `resultados/benchmark_<host>_<data>.csv`, no formato padronizado (v
 
 - Em CPUs híbridas (núcleos P e E) o sysfs informa as caches da CPU 0, normalmente um núcleo de desempenho. O processo pode rodar em outro tipo de núcleo.
 - Em WSL ou máquinas virtuais, o sistema pode informar caches virtualizadas. Os valores são os que o Linux enxerga.
-- Para 64×64 a 256×256 os dados são pequenos (de 16 KiB a 256 KiB por matriz), então o ganho do bloqueio sobre a versão sequencial pode ser pequeno ou não aparecer em medições ruidosas. O efeito costuma ser maior em matrizes maiores.
+- Os experimentos oficiais utilizam matrizes de 500×500, 1000×1000 e 2000×2000. O efeito do bloqueio pode variar conforme o tamanho da matriz, a hierarquia de memória e a arquitetura do processador.

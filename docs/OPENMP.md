@@ -41,7 +41,7 @@ Cada `C[i][j]` é somado na mesma ordem de `k` do código original, e os laços 
 
 ## O que esperar (para o relatório)
 
-- O processo é iniciado a cada execução, então o `tempo_calculo` inclui a criação das threads. Em 64×64 (≈ 50 µs de cálculo) esse custo pode superar o ganho; em 256×256 o ganho deve aparecer.
+- O processo é iniciado a cada execução, então o tempo_calculo inclui a criação das threads. O impacto desse custo varia conforme o tamanho da matriz e a quantidade de threads utilizada.
 - Com 1 thread o tempo fica praticamente igual ao sequencial.
 - Ganho esperado: até o número de núcleos físicos. Com mais threads do que núcleos, ou com hyper-threading, o ganho é menor.
 - Em notebooks, o resultado varia com energia e temperatura. Rode com o computador na tomada.

@@ -134,7 +134,7 @@ Envie `docs/ambiente_mpi/<hostname>.txt` a quem fará o commit (a pessoa do node
 
 ## Decisões a confirmar pelo grupo
 
-- [ ] **Tamanhos das matrizes no MPI:** `64 128 256` (padrão do `scripts/benchmark.sh`) ou `1000 2000 4000` (comparativo de E/S do README §8)?
+- [ ] **Tamanhos das matrizes no MPI:** `500 1000 2000` (padrão oficial dos benchmarks).
 - [ ] **"Formato do CSV":** o das matrizes (README §2.1), o de resultados do benchmark, ou ambos?
 - [ ] **`tempo_calculo` do MPI** inclui a comunicação (`MPI_Bcast`/`MPI_Scatterv`/`MPI_Gatherv`)? Sugestão em `docs/BENCHMARKS.md`: sim.
 - [ ] **Divisão de linhas:** nenhum desses tamanhos é divisível por 3, então usar `MPI_Scatterv`/`MPI_Gatherv`. De acordo?

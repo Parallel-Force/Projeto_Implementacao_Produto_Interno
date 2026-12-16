@@ -5,7 +5,7 @@ export LC_ALL=C
 
 cd "$(dirname "$0")/.."
 
-TAMANHOS="${TAMANHOS:-64 128 256}"
+TAMANHOS="${TAMANHOS:-500 1000 2000}"
 REPETICOES="${REPETICOES:-35}"
 THREADS="${THREADS:-1 2 4}"
 PROCESSOS="${PROCESSOS:-3}"
@@ -25,7 +25,13 @@ $CC $CFLAGS src/comparar_bin.c src/bench.c $FONTES -o build/comparar_bin -lm
 $CC $CFLAGS src/matmul_sequencial_bench.c src/bench_main.c src/bench.c $FONTES -o build/matmul_sequencial
 
 binario() {
-    if [ "$1" = sequencial ]; then echo build/matmul_sequencial; else echo "./matmul_$1"; fi
+    case "$1" in
+        sequencial) echo "build/matmul_sequencial" ;;
+        cache)      echo "bin/matmul_cache" ;;
+        openmp)     echo "./matmul_openmp" ;;
+        openmpi)    echo "./matmul_openmpi" ;;
+        *)          echo "./matmul_$1" ;;
+    esac
 }
 
 # Sem IMPLS, roda a sequencial e as demais ja compiladas (make cache/openmp/openmpi).
@@ -40,7 +46,7 @@ for i in $IMPLS; do
 done
 
 [ ! -e "$SAIDA" ] || erro "$SAIDA ja existe"
-[ "$REPETICOES" -ge 35 ] || echo "aviso: menos de 35 repeticoes; use apenas para teste"
+[ "$REPETICOES" -ge 35 ] || erro "use pelo menos 35 repeticoes validas"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -78,9 +84,9 @@ medir() { # impl n threads processos hosts comando...
 }
 
 for n in $TAMANHOS; do
-    # Entradas com semente fixa: identicas em qualquer maquina.
-    [ -f "$DADOS/A_$n.bin" ] || build/gerar_matriz "$n" $((n * 2 + 1)) "$DADOS/A_$n.bin"
-    [ -f "$DADOS/B_$n.bin" ] || build/gerar_matriz "$n" $((n * 2 + 2)) "$DADOS/B_$n.bin"
+    # Entradas com sementes fixas: identicas em qualquer maquina.
+    build/gerar_matriz "$n" $((n * 2 + 1)) "$DADOS/A_$n.bin"
+    build/gerar_matriz "$n" $((n * 2 + 2)) "$DADOS/B_$n.bin"
     build/matmul_sequencial "$DADOS/A_$n.bin" "$DADOS/B_$n.bin" "$tmp/ref_$n.bin" > /dev/null
 
     for impl in $IMPLS; do

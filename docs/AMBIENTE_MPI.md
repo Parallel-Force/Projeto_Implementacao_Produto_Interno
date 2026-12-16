@@ -74,7 +74,7 @@ O `hostfile` usa `slots=1` e o hospedeiro local vem primeiro. O `scripts/benchma
 
 ## 5. Decisões do grupo
 
-1. Tamanhos das matrizes: 1000, 2000 e 4000 nos benchmarks distribuídos. Os tamanhos 64, 128 e 256 ficam para testes rápidos e para a versão com cache.
+1. Tamanhos oficiais das matrizes: 500, 1000 e 2000 para todos os benchmarks, incluindo os distribuídos.
 2. CSV de resultados do benchmark, com as colunas `implementacao,tamanho,threads,processos,hospedeiros,repeticao,tempo_leitura,tempo_calculo,tempo_escrita,correto`. O CSV das matrizes de entrada segue o formato do README (§2.1).
 3. O `tempo_calculo` da versão OpenMPI inclui a comunicação (envio e recebimento das matrizes).
 4. Como nenhum dos tamanhos é divisível por 3, a divisão das linhas usa `MPI_Scatterv` e `MPI_Gatherv`.
