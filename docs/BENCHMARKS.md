@@ -11,7 +11,7 @@ O CSV é criado em `resultados/benchmark_<host>_<data>.csv`.
 | Variável | Padrão | Uso |
 |---|---|---|
 | `IMPLS` | sequencial e as já compiladas na raiz | ex.: `"sequencial cache"` |
-| `TAMANHOS` | `64 128 256` | ordens das matrizes |
+| `TAMANHOS` | `500 1000 2000` | ordens das matrizes |
 | `REPETICOES` | `35` | repetições válidas |
 | `THREADS` | `1 2 4` | só OpenMP; ignora valores acima de `nproc` |
 | `PROCESSOS` | `3` | só OpenMPI |

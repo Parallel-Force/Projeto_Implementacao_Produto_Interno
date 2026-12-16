@@ -73,7 +73,7 @@ mpirun -np 3 --hostfile hostfile --map-by node hostname | sort -u | wc -l     # 
 
 mkdir -p build
 gcc -std=c11 -O3 src/gerar_matriz.c src/matrix.c src/matrix_io.c -o build/gerar_matriz
-build/gerar_matriz 64 129 A.bin; build/gerar_matriz 64 130 B.bin
+build/gerar_matriz 500 1001 A.bin; build/gerar_matriz 500 1002 B.bin
 
 mpirun -np 3 --hostfile hostfile --map-by node ./matmul_openmpi A.bin B.bin C.bin
 ```
@@ -96,10 +96,10 @@ cmp ref.bin C.bin && echo "identico bit a bit"
 
 O `scripts/benchmark.sh` já faz a comparação em toda repetição e grava `correto=0/1`.
 
-## 6. Experimentos (64, 128, 256; 35 repetições válidas)
+## 6. Experimentos (500, 1000, 2000; 35 repetições válidas)
 
 ```bash
-IMPLS=openmpi HOSTFILE=hostfile TAMANHOS="64 128 256" REPETICOES=35 \
+IMPLS=openmpi HOSTFILE=hostfile TAMANHOS="500 1000 2000" REPETICOES=35 \
     bash scripts/benchmark.sh
 ```
 
@@ -122,12 +122,9 @@ Em uma única máquina (processos locais; não substitui a execução nos 3 hosp
 - Erros (arquivo ausente, dimensões incompatíveis, argumentos errados, saída inválida):
   saída limpa com código 1, sem travar.
 - `valgrind`: sem acesso inválido e sem vazamento originado no código do projeto.
-- Pipeline do `benchmark.sh` validado (35 repetições x 3 tamanhos, formato do CSV correto).
+- Pipeline do `benchmark.sh` validado durante o desenvolvimento, incluindo a geração do CSV e o controle de repetições. Esses testes preliminares não correspondem aos experimentos oficiais.
 
 ## 8. Observações para a análise
 
 - O hardware dos hospedeiros é heterogêneo e o `Gatherv` espera o mais lento.
-- Para 64 a 256 o cálculo (cerca de 0,17 Mflop por processo para 64 e 11 Mflop para 256) é
-  muito curto frente à latência de rede (Tailscale/WSL2); é esperado que a versão
-  distribuída seja mais lenta que a sequencial. É um resultado legítimo a discutir
-  (custo de comunicação vs. computação), não um defeito.
+- O desempenho da versão distribuída depende da relação entre o custo de comunicação e o volume de computação. Em matrizes menores, a latência da rede e a troca de dados entre os processos podem representar uma parcela significativa do tempo total, fazendo com que a implementação OpenMPI seja mais lenta que a sequencial. Com o aumento do tamanho das matrizes, o volume de operações cresce e pode tornar a distribuição mais vantajosa. Essa relação será avaliada experimentalmente com os tamanhos oficiais de 500×500, 1000×1000 e 2000×2000, considerando 35 repetições válidas por configuração.
