@@ -44,7 +44,7 @@ openmp:
 
 openmpi:
 	@if [ -f src/matmul_openmpi.c ]; then \
-		$(MPICC) $(CFLAGS_COMMON) $(CFLAGS_O3) $(MPI_FLAGS) src/matmul_openmpi.c $(SRC_COMMON) -o matmul_openmpi; \
+		$(MPICC) $(CFLAGS_COMMON) $(CFLAGS_O3) $(MPI_FLAGS) src/matmul_openmpi.c src/bench.c $(SRC_COMMON) -o matmul_openmpi; \
 	else echo "Implementacao OpenMPI ainda nao encontrada."; exit 1; fi
 
 csv2bin:
