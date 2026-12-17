@@ -1,0 +1,16 @@
+implementacao,tamanho,threads,processos,hospedeiros,tentativas,validas,reprovadas
+cache,500,1,1,1,35,35,0
+cache,1000,1,1,1,35,35,0
+cache,2000,1,1,1,35,35,0
+openmp,500,1,1,1,35,35,0
+openmp,500,2,1,1,35,35,0
+openmp,500,4,1,1,35,35,0
+openmp,1000,1,1,1,35,35,0
+openmp,1000,2,1,1,35,35,0
+openmp,1000,4,1,1,35,35,0
+openmp,2000,1,1,1,35,35,0
+openmp,2000,2,1,1,35,35,0
+openmp,2000,4,1,1,35,35,0
+sequencial,500,1,1,1,35,35,0
+sequencial,1000,1,1,1,35,35,0
+sequencial,2000,1,1,1,35,35,0
