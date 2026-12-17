@@ -99,13 +99,12 @@ O `scripts/benchmark.sh` já faz a comparação em toda repetição e grava `cor
 ## 6. Experimentos (500, 1000, 2000; 35 repetições válidas)
 
 ```bash
-IMPLS=openmpi HOSTFILE=hostfile TAMANHOS="500 1000 2000" REPETICOES=35 \
-    bash scripts/benchmark.sh
+HOSTFILE=hostfile bash scripts/benchmark.sh      # sequencial, cache, OpenMP e OpenMPI
 ```
 
 O script gera entradas com semente fixa, calcula a referência sequencial, faz 1 execução
 de aquecimento (descartada), exige 3 hospedeiros distintos e registra cada repetição em
-`resultados/benchmark_<host>_<data>.csv` com as colunas
+`resultados/oficiais/csv/benchmark_<host>_<data>.csv` com as colunas
 
 ```
 implementacao,tamanho,threads,processos,hospedeiros,repeticao,tempo_leitura,tempo_calculo,tempo_escrita,correto

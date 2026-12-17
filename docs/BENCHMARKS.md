@@ -6,14 +6,13 @@
 bash scripts/benchmark.sh
 ```
 
-O CSV é criado em `resultados/benchmark_<host>_<data>.csv`.
+O CSV é criado em `resultados/oficiais/csv/benchmark_<host>_<data>.csv`. O `benchmark.sh` roda sequencial, cache, OpenMP e OpenMPI (exige `HOSTFILE`); o `benchmark_cache_openmp.sh` roda só os três primeiros.
 
 | Variável | Padrão | Uso |
 |---|---|---|
-| `IMPLS` | sequencial e as já compiladas na raiz | ex.: `"sequencial cache"` |
 | `TAMANHOS` | `500 1000 2000` | ordens das matrizes |
 | `REPETICOES` | `35` | repetições válidas |
-| `THREADS` | `1 2 4` | só OpenMP; ignora valores acima de `nproc` |
+| `THREADS` | `1 2 4` | só OpenMP; precisa incluir 1, 2 e 4 e o script para com erro se `nproc` for menor |
 | `PROCESSOS` | `3` | só OpenMPI |
 | `HOSTFILE` | (obrigatório no MPI) | ex.: `HOSTFILE=hosts bash scripts/benchmark.sh` |
 | `SAIDA` | automática | caminho do CSV |
